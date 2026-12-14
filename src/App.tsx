@@ -1,5 +1,6 @@
 import { Header } from './components/layout/Header'
 import { Hero } from './components/layout/Hero'
+import { CatalogSection } from './components/catalog/CatalogSection'
 
 function App() {
   return (
@@ -9,22 +10,7 @@ function App() {
       <main>
         <Hero />
 
-        <section
-          id="pecas"
-          className="flex min-h-[60vh] items-center justify-center bg-[#E2F0F5] px-6"
-        >
-          <div className="text-center">
-            <p className="mb-3 text-xs uppercase tracking-[0.3em] text-[#81786D]">
-              Nosso catálogo
-            </p>
-            <h2 className="font-[var(--font-heading)] text-5xl text-[#718FA1]">
-              Peças especiais
-            </h2>
-            <p className="mt-4 text-sm text-[#81786D]">
-              Em breve, nossas primeiras criações.
-            </p>
-          </div>
-        </section>
+        <CatalogSection products={[]} />
 
         <section
           id="sobre"
