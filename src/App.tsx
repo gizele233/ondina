@@ -1,28 +1,50 @@
+import { Header } from './components/layout/Header'
+import { Hero } from './components/layout/Hero'
 
 function App() {
   return (
-    <main className="min-h-screen bg-[#FAF8F5]">
-      <section className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-        <p className="mb-3 text-xs tracking-[0.4em] text-[#81786D]">
-          JOIAS EM MIÇANGAS
-        </p>
+    <>
+      <Header />
 
-        <h1 className="text-7xl font-medium tracking-wide text-[#718FA1]">
-          Ondina
-        </h1>
+      <main>
+        <Hero />
 
-        <div className="my-6 h-px w-20 bg-[#D4B984]" />
+        <section
+          id="pecas"
+          className="flex min-h-[60vh] items-center justify-center bg-[#E2F0F5] px-6"
+        >
+          <div className="text-center">
+            <p className="mb-3 text-xs uppercase tracking-[0.3em] text-[#81786D]">
+              Nosso catálogo
+            </p>
+            <h2 className="font-[var(--font-heading)] text-5xl text-[#718FA1]">
+              Peças especiais
+            </h2>
+            <p className="mt-4 text-sm text-[#81786D]">
+              Em breve, nossas primeiras criações.
+            </p>
+          </div>
+        </section>
 
-        <p className="max-w-md text-sm leading-7 text-[#81786D]">
-          Peças artesanais feitas à mão,
-          inspiradas na beleza e delicadeza do mar.
-        </p>
+        <section
+          id="sobre"
+          className="flex min-h-[45vh] items-center justify-center bg-[#FAF8F5] px-6"
+        >
+          <h2 className="font-[var(--font-heading)] text-5xl text-[#718FA1]">
+            A essência da Ondina
+          </h2>
+        </section>
 
-        <span className="mt-12 text-xs tracking-widest text-[#718FA1]">
-          EM BREVE
-        </span>
-      </section>
-    </main>
+        <section
+          id="contato"
+          className="flex min-h-[35vh] items-center justify-center bg-[#EDE3D3] px-6"
+        >
+          <h2 className="font-[var(--font-heading)] text-5xl text-[#718FA1]">
+            Vamos conversar?
+          </h2>
+        </section>
+      </main>
+    </>
   )
 }
 
