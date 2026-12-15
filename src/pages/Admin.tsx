@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { useAdminAuth } from '../hooks/useAdminAuth'
 import { supabase } from '../lib/supabase'
+import { AdminProductManager } from '../components/admin/AdminProductManager'
 
 const MAX_IMAGES = 3
 const MAX_FILE_SIZE = 5 * 1024 * 1024
@@ -418,6 +419,7 @@ export function Admin() {
               Voltar para a loja
             </Link>
           </div>
+          <AdminProductManager />
         </section>
       </main>
     )
