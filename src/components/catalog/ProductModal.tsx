@@ -30,6 +30,9 @@ const categoryLabels: Record<string, string> = {
   outro: 'Peça especial',
 }
 
+const focusStyles =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#718FA1] focus-visible:ring-offset-2'
+
 export function ProductModal({
   product,
   onClose,
@@ -37,12 +40,12 @@ export function ProductModal({
 }: ProductModalProps) {
   const [activeImage, setActiveImage] = useState(0)
   const dialogRef = useRef<HTMLDivElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     setActiveImage(0)
   }, [product?.id])
 
-  // Controle de teclado, foco e rolagem
   useEffect(() => {
     if (!product) return
 
@@ -51,22 +54,23 @@ export function ProductModal({
 
     document.body.style.overflow = 'hidden'
 
-    const focusableElements = () =>
+    closeButtonRef.current?.focus()
+
+    const getFocusableElements = () =>
       dialogRef.current?.querySelectorAll<HTMLElement>(
         'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
       )
 
-    const firstFocusable = focusableElements()?.[0]
-    firstFocusable?.focus()
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault()
         onClose()
         return
       }
 
       if (event.key === 'Tab') {
-        const elements = focusableElements()
+        const elements = getFocusableElements()
+
         if (!elements?.length) return
 
         const first = elements[0]
@@ -75,23 +79,13 @@ export function ProductModal({
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault()
           last.focus()
-        } else if (!event.shiftKey && document.activeElement === last) {
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
           event.preventDefault()
           first.focus()
         }
-      }
-
-      if (event.key === 'ArrowRight') {
-        setActiveImage((current) =>
-          (current + 1) % (product.images.length || 1),
-        )
-      }
-
-      if (event.key === 'ArrowLeft') {
-        setActiveImage((current) =>
-          (current - 1 + (product.images.length || 1)) %
-          (product.images.length || 1),
-        )
       }
     }
 
@@ -100,6 +94,7 @@ export function ProductModal({
     return () => {
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', handleKeyDown)
+
       previousElement?.focus()
     }
   }, [product, onClose])
@@ -108,10 +103,14 @@ export function ProductModal({
   const hasMultipleImages = images.length > 1
 
   const nextImage = () => {
+    if (images.length <= 1) return
+
     setActiveImage((current) => (current + 1) % images.length)
   }
 
   const previousImage = () => {
+    if (images.length <= 1) return
+
     setActiveImage(
       (current) => (current - 1 + images.length) % images.length,
     )
@@ -151,15 +150,16 @@ export function ProductModal({
             className="relative my-auto grid w-full max-w-5xl overflow-hidden bg-[#FAF8F5] shadow-2xl md:grid-cols-2"
           >
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={onClose}
               aria-label="Fechar detalhes"
-              className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-[#FAF8F5]/95 text-[#718FA1] shadow-sm transition-colors hover:bg-[#E2F0F5] focus-visible:outline-2 focus-visible:outline-[#718FA1]"
+              className={`absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-[#FAF8F5]/95 text-[#718FA1] shadow-sm transition-colors hover:bg-[#E2F0F5] ${focusStyles}`}
             >
               <X size={19} strokeWidth={1.5} />
             </button>
 
-            {/* Galeria */}
+            {/* Galeria de imagens */}
             <div className="flex min-h-[320px] flex-col bg-[#EDE3D3] sm:min-h-[480px]">
               <div className="relative flex flex-1 items-center justify-center overflow-hidden">
                 {images.length > 0 ? (
@@ -183,7 +183,7 @@ export function ProductModal({
                           type="button"
                           onClick={previousImage}
                           aria-label="Imagem anterior"
-                          className="absolute left-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#FAF8F5]/90 text-[#718FA1] shadow-sm transition-colors hover:bg-white"
+                          className={`absolute left-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#FAF8F5]/90 text-[#718FA1] shadow-sm transition-colors hover:bg-white ${focusStyles}`}
                         >
                           <ChevronLeft size={20} />
                         </button>
@@ -192,12 +192,15 @@ export function ProductModal({
                           type="button"
                           onClick={nextImage}
                           aria-label="Próxima imagem"
-                          className="absolute right-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#FAF8F5]/90 text-[#718FA1] shadow-sm transition-colors hover:bg-white"
+                          className={`absolute right-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#FAF8F5]/90 text-[#718FA1] shadow-sm transition-colors hover:bg-white ${focusStyles}`}
                         >
                           <ChevronRight size={20} />
                         </button>
 
-                        <span className="absolute bottom-4 right-4 bg-[#FAF8F5]/90 px-3 py-2 text-[9px] tracking-widest text-[#718FA1]">
+                        <span
+                          className="absolute bottom-4 right-4 bg-[#FAF8F5]/90 px-3 py-2 text-[9px] tracking-widest text-[#718FA1]"
+                          aria-live="polite"
+                        >
                           {activeImage + 1} / {images.length}
                         </span>
                       </>
@@ -223,7 +226,7 @@ export function ProductModal({
                       onClick={() => setActiveImage(index)}
                       aria-label={`Ver imagem ${index + 1}`}
                       aria-pressed={activeImage === index}
-                      className={`h-16 w-14 shrink-0 overflow-hidden border-2 transition-all ${
+                      className={`h-16 w-14 shrink-0 overflow-hidden border-2 transition-all ${focusStyles} ${
                         activeImage === index
                           ? 'border-[#718FA1] opacity-100'
                           : 'border-transparent opacity-60 hover:opacity-100'
@@ -241,7 +244,7 @@ export function ProductModal({
               )}
             </div>
 
-            {/* Informações */}
+            {/* Informações do produto */}
             <div className="flex flex-col justify-center overflow-y-auto p-7 sm:p-12">
               <p className="mb-5 text-[9px] uppercase tracking-[0.35em] text-[#D4B984]">
                 Uma criação Ondina
@@ -261,7 +264,8 @@ export function ProductModal({
               <div className="my-7 h-px w-12 bg-[#D4B984]" />
 
               <p className="text-sm leading-8 text-[#81786D]">
-                {product.description || 'Uma criação artesanal feita com carinho e atenção a cada detalhe.'}
+                {product.description ||
+                  'Uma criação artesanal feita com carinho e atenção a cada detalhe.'}
               </p>
 
               <p className="mt-8 font-[var(--font-heading)] text-4xl text-[#718FA1]">
@@ -291,7 +295,7 @@ export function ProductModal({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-9 inline-flex w-full items-center justify-center gap-3 bg-[#718FA1] px-6 py-4 text-[10px] uppercase tracking-[0.2em] text-white transition-all duration-300 hover:bg-[#5F7E90] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#718FA1]"
+                  className={`mt-9 inline-flex w-full items-center justify-center gap-3 bg-[#718FA1] px-6 py-4 text-[10px] uppercase tracking-[0.2em] text-white transition-all duration-300 hover:bg-[#5F7E90] ${focusStyles}`}
                 >
                   <MessageCircle size={16} strokeWidth={1.5} />
                   Quero essa peça
@@ -301,7 +305,7 @@ export function ProductModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-6 text-center text-[9px] uppercase tracking-[0.2em] text-[#81786D] underline underline-offset-4 transition-colors hover:text-[#718FA1]"
+                className={`mt-6 text-center text-[9px] uppercase tracking-[0.2em] text-[#81786D] underline underline-offset-4 transition-colors hover:text-[#718FA1] ${focusStyles}`}
               >
                 Continuar explorando
               </button>
