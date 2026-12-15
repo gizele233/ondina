@@ -1,3 +1,6 @@
+
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+
 import { Header } from './components/layout/Header'
 import { Hero } from './components/layout/Hero'
 import { Footer } from './components/layout/Footer'
@@ -5,8 +8,11 @@ import { CatalogSection } from './components/catalog/CatalogSection'
 import { AboutSection } from './components/sections/AboutSection'
 import { ContactSection } from './components/sections/ContactSection'
 import { useProducts } from './hooks/useProducts'
+import { Admin } from './pages/Admin'
+import RequestPasswordReset from './pages/RequestPasswordReset'
+import UpdatePassword from './pages/UpdatePassword'
 
-function App() {
+function Home() {
   const { products, loading, error, refetch } = useProducts()
 
   return (
@@ -36,7 +42,7 @@ function App() {
         )}
 
         {!loading && !error && (
-          <CatalogSection products={products} />
+          <CatalogSection products={products} whatsappNumber="+5598987701498" />
         )}
 
         <AboutSection />
@@ -45,6 +51,26 @@ function App() {
 
       <Footer />
     </>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route
+          path="/admin/recuperar-senha"
+          element={<RequestPasswordReset />}
+        />
+        <Route
+          path="/admin/nova-senha"
+          element={<UpdatePassword />}
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
